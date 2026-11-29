@@ -1,5 +1,5 @@
 const { getAllLoans, acceptLoan, rejectLoan, returnLoan } = require('../models/loanModels');
-const { createBook } = require('../models/bookModels');
+const { createBook, deleteBook, getAllBooks, updateBook, searchBookbyId } = require('../models/bookModels');
 const { getAllUsers, updateRole, deleteUser } = require('../models/userModels');
 
 const STATUS_LABEL = {
@@ -76,13 +76,26 @@ async function giveBack(req, res) {
     }
 }
 
-// GET /admin/livros
-function showBookForm(req, res) {
-    res.render('admin/livros', {
+// Busca o estoque e monta a página de livros
+async function renderBooks(req, res, { erro = null, sucesso = null, status = 200 } = {}) {
+    const livros = await getAllBooks();
+
+    res.status(status).render('admin/livros', {
         usuario: req.session.usuario,
-        erro: null,
-        sucesso: null,
+        livros,
+        erro,
+        sucesso,
     });
+}
+
+// GET /admin/livros
+async function showBookForm(req, res) {
+    try {
+        await renderBooks(req, res);
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Erro ao carregar os livros.');
+    }
 }
 
 // POST /admin/livros
@@ -105,20 +118,55 @@ async function addBook(req, res) {
             total
         );
 
-        res.render('admin/livros', {
-            usuario: req.session.usuario,
-            erro: null,
-            sucesso: result.message,
-        });
+        await renderBooks(req, res, { sucesso: result.message });
     } catch (err) {
         console.error(err);
-        res.status(400).render('admin/livros', {
-            usuario: req.session.usuario,
-            erro: err.message,
-            sucesso: null,
-        });
+        await renderBooks(req, res, { erro: err.message, status: 400 });
     }
 }
+
+// POST /admin/livros/excluir  (remove o livro inteiro do acervo)
+async function removeBookAdmin(req, res) {
+    try {
+        const id = Number(req.body.id);
+
+        if (!Number.isInteger(id)) {
+            throw new Error('Livro inválido.');
+        }
+
+        const result = await deleteBook(id);
+        await renderBooks(req, res, { sucesso: result.message });
+    } catch (err) {
+        console.error(err);
+        await renderBooks(req, res, { erro: err.message, status: 400 });
+    }
+}
+
+// POST /admin/livros/:id/remover-exemplar  (tira 1 exemplar do estoque)
+async function removeCopy(req, res) {
+    try {
+        const id = Number(req.params.id);
+        const book = await searchBookbyId(id);
+
+        if (!book) {
+            throw new Error('Livro não encontrado.');
+        }
+
+        if (book.qtd_disponivel <= 0) {
+            throw new Error('Não há exemplares disponíveis para remover (todos estão emprestados).');
+        }
+
+        // tira 1 do total e 1 dos disponíveis, assim os empréstimos ativos continuam batendo
+        await updateBook(id, undefined, undefined, undefined, book.qtd_total - 1, book.qtd_disponivel - 1);
+
+        await renderBooks(req, res, { sucesso: `1 exemplar de "${book.titulo}" removido do estoque.` });
+    } catch (err) {
+        console.error(err);
+        await renderBooks(req, res, { erro: err.message, status: 400 });
+    }
+}
+
+
 
 async function renderUsers(req, res, erro = null, status = 200) {
     const usuarios = await getAllUsers();
@@ -181,6 +229,8 @@ module.exports = {
     giveBack,
     showBookForm,
     addBook,
+    removeBookAdmin,
+    removeCopy,
     showUsers,
     changeUserRole,
     removeUserAdmin

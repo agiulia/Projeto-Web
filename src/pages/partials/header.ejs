@@ -1,3 +1,5 @@
+<% const logado = typeof usuario !== 'undefined' && usuario; %>
+<% const ehAdmin = logado && logado.role === 'admin'; %>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -9,42 +11,56 @@
 
 <body class="bg-light min-vh-100 d-flex flex-column">
 
-    <header class="bg-primary text-white p-4">
-        <h1>Bem-vindo à Biblioteca</h1>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top shadow-sm">
+        <div class="container">
 
-        <nav>
-            <ul class="nav">
-                <li class="nav-item">
-                    <a class="nav-link text-white" href="/">Home</a>
-                </li>
+            <a class="navbar-brand fw-bold" href="/">📚 Biblioteca</a>
 
-                <% if (!usuario) { %>
-                    <li class="nav-item">
-                        <a class="nav-link text-white" href="/usuarios/login">Login</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-white" href="/usuarios/cadastro">Cadastro</a>
-                    </li>
-                <% } %>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
+                aria-expanded="false" aria-label="Abrir menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-                <li class="nav-item">
-                    <a class="nav-link text-white" href="/interface">Interface</a>
-                </li>
+            <div class="collapse navbar-collapse" id="menuPrincipal">
 
-                <% if (usuario) { %>
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link text-white" href="/usuarios/perfil">Perfil</a>
+                        <a class="nav-link" href="/">Home</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-white" href="/usuarios/logout">Sair</a>
-                    </li>
-                <% } %>
 
-                <% if (usuario && usuario.role === 'admin') { %>
-                    <li class="nav-item">
-                        <a class="nav-link text-white" href="/admin/perfilAdmin">ADM</a>
-                    </li>
-                <% } %>
-            </ul>
-        </nav>
-    </header>
+                    <% if (ehAdmin) { %>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/perfilAdmin" data-match="/admin">Administração</a>
+                        </li>
+                    <% } %>
+                </ul>
+
+                <ul class="navbar-nav align-items-lg-center gap-lg-2">
+
+                    <% if (!logado) { %>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/usuarios/login">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-light text-primary fw-semibold" href="/usuarios/cadastro">Cadastro</a>
+                        </li>
+                    <% } else { %>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                                Olá, <%= (logado.name || 'visitante').split(' ')[0] %>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                <li><a class="dropdown-item" href="/usuarios/perfil">Meu perfil</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/usuarios/logout">Sair</a></li>
+                            </ul>
+                        </li>
+                    <% } %>
+
+                </ul>
+
+            </div>
+        </div>
+    </nav>

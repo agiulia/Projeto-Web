@@ -1,0 +1,59 @@
+<%- include('partials/header', { titulo: 'Informações do Livro' }) %>
+
+<main class="container my-5 flex-grow-1">
+
+    <div class="bg-white p-4 rounded shadow">
+
+        <div class="row g-4">
+
+            <!-- Capa -->
+            <div class="col-12 col-md-5">
+                <div class="bg-light border rounded d-flex align-items-center justify-content-center h-100 p-5">
+                    <img src="imagem-livro.jpg"
+                        alt="Imagem do livro"
+                        class="img-fluid rounded">
+                </div>
+            </div>
+
+            <!-- Informações -->
+            <div class="col-12 col-md-7">
+
+                <div class="bg-light border rounded p-4 mb-4">
+                    <h2 class="text-primary">Informações do livro</h2>
+                    <p><strong>Título:</strong> Nome do livro</p>
+                    <p><strong>Autor:</strong> Nome do autor</p>
+                    <p><strong>Editora:</strong> Nome da editora</p>
+                    <p><strong>Ano de publicação:</strong> 2026</p>
+                    <p><strong>Gênero:</strong> Ficção</p>
+                </div>
+
+                <div class="bg-light border rounded p-4 mb-4">
+                    <h3 class="text-primary">Sinopse</h3>
+                    <p>
+                        Aqui ficará a descrição ou sinopse do livro,
+                        apresentando um resumo da história e suas
+                        principais informações.
+                    </p>
+                </div>
+
+                <div class="bg-light border rounded p-3">
+                    <button type="button" class="btn btn-primary w-100">
+                        Reservar livro
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="mt-4">
+            <a href="/" class="btn btn-outline-primary">
+                Voltar
+            </a>
+        </div>
+
+    </div>
+
+</main>
+
+<%- include('partials/footer') %>

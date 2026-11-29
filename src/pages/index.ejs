@@ -1,43 +1,269 @@
 <%- include('partials/header', { titulo: 'Biblioteca' }) %>
 
-<main class="container my-5 flex-grow-1">
+<main class="container my-4 my-md-5 flex-grow-1">
 
-    <form action="/buscar" method="get" class="bg-white p-4 rounded shadow mb-4">
+    <!-- BUSCA -->
+    <section class="bg-primary text-white rounded shadow p-4 p-md-5 mb-4">
+        <div class="row align-items-center g-4">
 
-        <label for="busca" class="form-label">Campo de busca</label>
-        <input type="text" id="busca" name="busca" value="<%= busca %>" class="form-control mb-3" placeholder="Digite o título ou autor" required>
-
-        <label for="pesquisarPor" class="form-label">Pesquisar por</label>
-        <select id="pesquisarPor" name="pesquisarPor" class="form-select mb-3">
-            <option disabled value="">Selecione uma opção</option>
-            <option selected value="titulo">Título</option>
-            <option value="autor">Autor</option>
-        </select>
-
-        <button type="submit" class="btn btn-primary">Pesquisar</button>
-        </form>
-
-        <% if (erro) { %>
-            <div class="alert alert-danger">
-        <%= erro %>
+            <div class="col-12 col-lg-6">
+                <% if (!busca) { %>
+                    <h1 class="display-5 fw-bold">Encontre seu próximo livro</h1>
+                    <p class="lead mb-0">
+                        Pesquise por título ou autor, reserve com um clique e acompanhe seus empréstimos pelo perfil.
+                    </p>
+                <% } else { %>
+                    <h1 class="h2 fw-bold mb-1">Buscar livros</h1>
+                    <p class="mb-0">Refine sua busca por título ou autor.</p>
+                <% } %>
             </div>
-        <% } %>
 
-        <% if (busca && !erro && livros.length===0) { %>
-            <div class="alert alert-warning">Nenhum livro encontrado.</div>
-        <% } %>
+            <div class="col-12 col-lg-6">
+                <form action="/buscar" method="get" data-loading="Buscando...">
 
-        <% livros.forEach((livro)=> { %>
-        <%- include('partials/livro', { livro }) %>
-        <% }) %>
+                    <label for="busca" class="visually-hidden">Campo de busca</label>
+                    <div class="input-group input-group-lg mb-3">
+                        <input type="text" id="busca" name="busca" value="<%= busca %>"
+                            class="form-control" placeholder="Digite o título ou autor" required>
+                        <button type="submit" class="btn btn-light text-primary fw-semibold">Pesquisar</button>
+                    </div>
 
-        <div class="bg-white p-4 rounded shadow mt-5">
-            <h2 class="text-primary">Informações gerais</h2>
-            <div class="bg-light p-3 rounded">
-                <p>exemplo de informações gerais</p>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="small">Pesquisar por:</span>
+
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Pesquisar por">
+                            <input type="radio" class="btn-check" name="pesquisarPor" id="porTitulo"
+                                value="titulo" autocomplete="off" checked>
+                            <label class="btn btn-outline-light" for="porTitulo">Título</label>
+
+                            <input type="radio" class="btn-check" name="pesquisarPor" id="porAutor"
+                                value="autor" autocomplete="off">
+                            <label class="btn btn-outline-light" for="porAutor">Autor</label>
+                        </div>
+                    </div>
+
+                </form>
             </div>
+
         </div>
 
+        <% if (!busca) { %>
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
+                <span class="small">Sugestões:</span>
+                <a class="badge rounded-pill text-bg-light text-decoration-none"
+                    href="/buscar?busca=Machado+de+Assis&pesquisarPor=autor">Machado de Assis</a>
+                <a class="badge rounded-pill text-bg-light text-decoration-none"
+                    href="/buscar?busca=Clarice+Lispector&pesquisarPor=autor">Clarice Lispector</a>
+                <a class="badge rounded-pill text-bg-light text-decoration-none"
+                    href="/buscar?busca=Dom+Casmurro&pesquisarPor=titulo">Dom Casmurro</a>
+                <a class="badge rounded-pill text-bg-light text-decoration-none"
+                    href="/buscar?busca=Harry+Potter&pesquisarPor=titulo">Harry Potter</a>
+            </div>
+        <% } %>
+    </section>
+
+    <!-- AVISOS -->
+    <% if (erro) { %>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <%= erro %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+        </div>
+    <% } %>
+
+    <!-- RESULTADOS -->
+    <% if (busca && !erro) { %>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h2 class="h4 text-primary mb-0">Resultados para “<%= busca %>”</h2>
+            <span class="badge text-bg-primary rounded-pill">
+                <%= livros.length %> <%= livros.length === 1 ? 'livro' : 'livros' %>
+            </span>
+        </div>
+
+        <% if (livros.length === 0) { %>
+            <div class="alert alert-warning">
+                Nenhum livro encontrado. Tente outro termo ou troque entre título e autor.
+            </div>
+        <% } %>
+    <% } %>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+        <% livros.forEach((livro) => { %>
+            <div class="col">
+                <%- include('partials/livro', { livro }) %>
+            </div>
+        <% }) %>
+    </div>
+
+    <!-- COMO FUNCIONA (só na página inicial) -->
+    <% if (!busca) { %>
+        <section class="mt-5">
+            <h2 class="h4 text-primary mb-3">Como funciona</h2>
+
+            <div class="row row-cols-1 row-cols-md-3 g-3">
+                <div class="col">
+                    <div class="card h-100 border shadow-sm" data-hover>
+                        <div class="card-body">
+                            <span class="badge text-bg-primary rounded-pill mb-2">Passo 1</span>
+                            <h3 class="h5">Pesquise</h3>
+                            <p class="text-secondary mb-0">Busque pelo título ou pelo autor e veja as capas e informações.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100 border shadow-sm" data-hover>
+                        <div class="card-body">
+                            <span class="badge text-bg-primary rounded-pill mb-2">Passo 2</span>
+                            <h3 class="h5">Reserve</h3>
+                            <p class="text-secondary mb-0">Entre na sua conta e clique em “Reservar livro”.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100 border shadow-sm" data-hover>
+                        <div class="card-body">
+                            <span class="badge text-bg-primary rounded-pill mb-2">Passo 3</span>
+                            <h3 class="h5">Acompanhe</h3>
+                            <p class="text-secondary mb-0">Veja o status do seu pedido na página do seu perfil.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    <% } %>
+
+    <!-- INFORMAÇÕES GERAIS -->
+    <section class="bg-white p-4 rounded shadow mt-5">
+        <h2 class="h4 text-primary mb-3">Informações gerais</h2>
+
+        <div class="accordion" id="faq">
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#faq1" aria-expanded="true" aria-controls="faq1">
+                        Como reservo um livro?
+                    </button>
+                </h3>
+                <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faq">
+                    <div class="accordion-body">
+                        Pesquise o livro e clique em “Reservar livro”. O pedido fica pendente
+                        até que um administrador aprove.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">
+                        Preciso ter conta?
+                    </button>
+                </h3>
+                <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faq">
+                    <div class="accordion-body">
+                        Para pesquisar, não. Para reservar, sim:
+                        <a href="/usuarios/cadastro">crie sua conta</a> ou
+                        <a href="/usuarios/login">entre</a>.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">
+                        Onde acompanho meus pedidos?
+                    </button>
+                </h3>
+                <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faq">
+                    <div class="accordion-body">
+                        No seu perfil, em “Meus empréstimos”. Cada pedido aparece como
+                        pendente, aprovado, recusado ou devolvido.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
 </main>
+
+<!-- MODAL DE DETALHES DO LIVRO -->
+<div class="modal fade" id="modalLivro" tabindex="-1" aria-labelledby="modalLivroTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h2 class="modal-title h5 text-primary" id="modalLivroTitulo"></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row g-4">
+
+                    <div class="col-12 col-md-4">
+                        <div class="bg-light border rounded p-3 text-center">
+                            <img id="modalLivroCapa" class="img-fluid rounded d-none" alt="">
+                            <span id="modalLivroSemCapa" class="text-muted d-none">Sem capa</span>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-8">
+                        <p class="mb-1"><strong>Autor:</strong> <span id="modalLivroAutores"></span></p>
+                        <p><strong>Editora:</strong> <span id="modalLivroEditora"></span></p>
+
+                        <h3 class="h6 text-primary">Sinopse</h3>
+                        <div id="modalLivroSinopse"></div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    // mantém "Autor" marcado quando a busca foi feita por autor
+    if (new URLSearchParams(location.search).get('pesquisarPor') === 'autor') {
+        document.getElementById('porAutor').checked = true;
+    }
+
+    // preenche o modal com os dados do livro clicado
+    document.getElementById('modalLivro').addEventListener('show.bs.modal', (e) => {
+        const d = e.relatedTarget.dataset;
+
+        document.getElementById('modalLivroTitulo').textContent = d.titulo;
+        document.getElementById('modalLivroAutores').textContent = d.autores || 'Não informado';
+        document.getElementById('modalLivroEditora').textContent = d.editora || 'Não informada';
+
+        const capa = document.getElementById('modalLivroCapa');
+        const semCapa = document.getElementById('modalLivroSemCapa');
+        capa.classList.toggle('d-none', !d.capa);
+        semCapa.classList.toggle('d-none', !!d.capa);
+        if (d.capa) {
+            capa.src = d.capa;
+            capa.alt = 'Capa de ' + d.titulo;
+        }
+
+        // a sinopse do Google às vezes vem com tags HTML: viram texto puro e parágrafos
+        const texto = (d.sinopse || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n');
+        const limpo = new DOMParser().parseFromString(texto, 'text/html').body.textContent;
+        const caixa = document.getElementById('modalLivroSinopse');
+        caixa.replaceChildren();
+
+        const paragrafos = limpo.split(/\n+/).map((t) => t.trim()).filter(Boolean);
+        (paragrafos.length ? paragrafos : ['Sem descrição']).forEach((t) => {
+            const p = document.createElement('p');
+            p.className = 'mb-2';
+            p.textContent = t;
+            caixa.appendChild(p);
+        });
+    });
+</script>
 
 <%- include('partials/footer') %>

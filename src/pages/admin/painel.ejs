@@ -1,23 +1,38 @@
 <%- include('../partials/header', { titulo: 'Painel Administrativo | Biblioteca' }) %>
 
-<main class="container my-5 flex-grow-1">
+<main class="container my-4 my-md-5 flex-grow-1">
 
     <div class="bg-white p-4 rounded shadow">
 
         <h2 class="text-primary mb-4">Painel administrativo</h2>
 
         <% if (erro) { %>
-            <div class="alert alert-danger"><%= erro %></div>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <%= erro %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+            </div>
         <% } %>
 
         <div class="bg-light border rounded p-4 mb-4">
-            <h4 class="text-primary mb-3">Pedidos de empréstimo</h4>
+            <% const pendentes = emprestimos.filter((e) => e.status === 'pendente').length; %>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h4 class="text-primary mb-0">Pedidos de empréstimo</h4>
+
+                <span class="badge <%= pendentes ? 'text-bg-warning' : 'text-bg-secondary' %> rounded-pill">
+                    <%= pendentes %> <%= pendentes === 1 ? 'pendente' : 'pendentes' %>
+                </span>
+            </div>
 
             <% if (emprestimos.length === 0) { %>
                 <p class="mb-0">Nenhum empréstimo registrado.</p>
             <% } else { %>
+                <label for="filtroEmprestimos" class="visually-hidden">Filtrar pedidos</label>
+                <input type="search" id="filtroEmprestimos" class="form-control mb-3"
+                    placeholder="Filtrar por usuário, livro ou status..." data-filtro="#tabelaEmprestimos">
+
                 <div class="table-responsive">
-                    <table class="table table-bordered table-hover bg-white align-middle">
+                    <table class="table table-bordered table-hover bg-white align-middle" id="tabelaEmprestimos">
                         <thead class="table-primary">
                             <tr>
                                 <th>Usuário</th>
@@ -51,12 +66,14 @@
                                                 <form action="/admin/emprestimos/<%= emp.id %>/aceitar" method="POST">
                                                     <button type="submit" class="btn btn-success btn-sm">Aceitar</button>
                                                 </form>
-                                                <form action="/admin/emprestimos/<%= emp.id %>/recusar" method="POST">
+                                                <form action="/admin/emprestimos/<%= emp.id %>/recusar" method="POST"
+                                                    data-confirm="Recusar este pedido de empréstimo?">
                                                     <button type="submit" class="btn btn-danger btn-sm">Recusar</button>
                                                 </form>
                                             </div>
                                         <% } else if (emp.status === 'aceito') { %>
-                                            <form action="/admin/emprestimos/<%= emp.id %>/devolver" method="POST">
+                                            <form action="/admin/emprestimos/<%= emp.id %>/devolver" method="POST"
+                                                data-confirm="Registrar a devolução deste livro?">
                                                 <button type="submit" class="btn btn-primary btn-sm">Devolver</button>
                                             </form>
                                         <% } else { %>
@@ -71,7 +88,7 @@
             <% } %>
         </div>
 
-        <a href="/admin/perfilAdmin" class="btn btn-outline-primary">Meu perfil</a>
+        <a href="/admin/perfilAdmin" class="btn btn-outline-primary">Voltar ao painel do admin</a>
 
     </div>
 

@@ -26,25 +26,32 @@
                         <h2 class="h4 mb-4">Entrar</h2>
 
                         <% if (error) { %>
-                            <div class="alert alert-danger"><%= error %></div>
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <%= error %>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                            </div>
                         <% } %>
 
                         <form id="formLogin" action="/usuarios/login" method="POST" novalidate>
                             <div class="mb-3">
                                 <label for="email" class="form-label">E-mail</label>
                                 <input class="form-control form-control-lg" type="email" id="email" name="email"
-                                    autocomplete="email" required>
+                                    autocomplete="email" required autofocus>
                                 <div class="invalid-feedback">Informe um e-mail válido.</div>
                             </div>
 
                             <div class="mb-3">
                                 <label for="senha" class="form-label">Senha</label>
-                                <input class="form-control form-control-lg" type="password" id="senha" name="password"
-                                    autocomplete="current-password" required minlength="6">
-                                <div class="invalid-feedback">Informe sua senha (mínimo de 6 caracteres).</div>
+                                <div class="input-group input-group-lg has-validation">
+                                    <input class="form-control" type="password" id="senha" name="password"
+                                        autocomplete="current-password" required minlength="6">
+                                    <button class="btn btn-outline-secondary" type="button" id="btnMostrarSenha"
+                                        aria-controls="senha" aria-pressed="false">Mostrar</button>
+                                    <div class="invalid-feedback">Informe sua senha (mínimo de 6 caracteres).</div>
+                                </div>
                             </div>
 
-                            <button class="btn btn-primary btn-lg w-100" type="submit">Entrar</button>
+                            <button class="btn btn-primary btn-lg w-100" type="submit" id="btnEntrar">Entrar</button>
                         </form>
 
                         <p class="text-center text-secondary mt-4 mb-0">
@@ -60,14 +67,39 @@
         </div>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
     <script>
         const form = document.getElementById('formLogin');
+        const senha = document.getElementById('senha');
+        const btnMostrar = document.getElementById('btnMostrarSenha');
+        const btnEntrar = document.getElementById('btnEntrar');
+
+        // mostrar / ocultar senha
+        btnMostrar.addEventListener('click', () => {
+            const mostrar = senha.type === 'password';
+            senha.type = mostrar ? 'text' : 'password';
+            btnMostrar.textContent = mostrar ? 'Ocultar' : 'Mostrar';
+            btnMostrar.setAttribute('aria-pressed', String(mostrar));
+        });
 
         form.addEventListener('submit', (e) => {
             if (!form.checkValidity()) {
                 e.preventDefault();
+            } else {
+                // spinner enquanto o login é processado
+                btnEntrar.disabled = true;
+                btnEntrar.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Entrando...';
             }
             form.classList.add('was-validated');
+        });
+
+        // voltou pelo botão do navegador: devolve o botão ao normal
+        window.addEventListener('pageshow', (e) => {
+            if (e.persisted) {
+                btnEntrar.disabled = false;
+                btnEntrar.textContent = 'Entrar';
+            }
         });
     </script>
 </body>

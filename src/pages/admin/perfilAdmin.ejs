@@ -1,55 +1,91 @@
 <%- include('../partials/header', { titulo: 'Perfil Administrativo | Biblioteca' }) %>
 
-<main class="container my-5 flex-grow-1">
+<main class="container my-4 my-md-5 flex-grow-1">
 
     <div class="bg-white p-4 rounded shadow">
 
-        <h2 class="text-primary mb-4">Perfil do administrador</h2>
-
-        <div class="bg-light border rounded p-4 mb-4">
-            <h4>Informações da conta</h4>
-
-            <p><strong>Nome:</strong> <%= usuario.name %></p>
-            <p><strong>E-mail:</strong> <%= usuario.email %></p>
-            <p class="mb-0">
-                <strong>Tipo de conta:</strong>
-                <span class="badge bg-primary">Administrador</span>
-            </p>
-        </div>
-
-        <div class="bg-light border rounded p-4 mb-4">
-            <h4 class="text-primary mb-3">Editar informações</h4>
-
-            <form id="formPerfil" action="/usuarios/perfil" method="POST">
-
-                <div class="mb-3">
-                    <label for="nome" class="form-label">Nome</label>
-                    <input type="text" class="form-control" id="nome" name="name"
-                        value="<%= usuario.name %>" required>
-                </div>
-
-                <div class="mb-3">
-                    <label for="email" class="form-label">E-mail</label>
-                    <input type="email" class="form-control" id="email" name="email"
-                        value="<%= usuario.email %>" required>
-                </div>
-
-                <button type="submit" class="btn btn-primary">Salvar alterações</button>
-            </form>
-        </div>
-
-        <div class="bg-light border rounded p-4 mb-4">
-            <h4 class="text-primary mb-3">Gerenciamento</h4>
-            <p>Acesse as ferramentas administrativas da biblioteca.</p>
-
-            <div class="d-flex flex-wrap gap-2">
-                <a href="/admin" class="btn btn-outline-primary">Painel administrativo</a>
-                <a href="/admin/usuarios" class="btn btn-outline-primary">Gerenciar usuários</a>
-                <a href="/admin/livros" class="btn btn-outline-primary">Gerenciar livros</a>
+        <!-- Cabeçalho -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div>
+                <h1 class="h3 text-primary mb-1">Olá, <%= usuario.name %>!</h1>
+                <p class="text-secondary mb-0">
+                    <%= usuario.email %>
+                    <span class="badge text-bg-primary ms-1">Administrador</span>
+                </p>
             </div>
         </div>
 
-        <a href="/" class="btn btn-outline-primary">Voltar</a>
+        <!-- Atalhos de gerenciamento -->
+        <h2 class="h5 text-primary mb-3">Gerenciamento</h2>
+
+        <div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
+
+            <div class="col">
+                <div class="card h-100 border shadow-sm" data-hover>
+                    <div class="card-body d-flex flex-column">
+                        <h3 class="h5">Pedidos de empréstimo</h3>
+                        <p class="text-secondary">Aceite, recuse e registre devoluções.</p>
+                        <a href="/admin" class="btn btn-primary stretched-link mt-auto">Abrir painel</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="card h-100 border shadow-sm" data-hover>
+                    <div class="card-body d-flex flex-column">
+                        <h3 class="h5">Usuários</h3>
+                        <p class="text-secondary">Veja as contas e administre as permissões.</p>
+                        <a href="/admin/usuarios" class="btn btn-primary stretched-link mt-auto">Gerenciar usuários</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="card h-100 border shadow-sm" data-hover>
+                    <div class="card-body d-flex flex-column">
+                        <h3 class="h5">Livros e estoque</h3>
+                        <p class="text-secondary">Cadastre livros e controle os exemplares.</p>
+                        <a href="/admin/livros" class="btn btn-primary stretched-link mt-auto">Gerenciar livros</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Editar informações (abre e fecha) -->
+        <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse"
+            data-bs-target="#editarPerfil" aria-expanded="false" aria-controls="editarPerfil">
+            Editar minhas informações
+        </button>
+
+        <div class="collapse mt-3" id="editarPerfil">
+            <div class="bg-light border rounded p-4">
+
+                <form id="formPerfil" action="/usuarios/perfil" method="POST" data-loading="Salvando...">
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-6">
+                            <label for="nome" class="form-label">Nome</label>
+                            <input type="text" class="form-control" id="nome" name="name"
+                                value="<%= usuario.name %>" required>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="email" class="form-label">E-mail</label>
+                            <input type="email" class="form-control" id="email" name="email"
+                                value="<%= usuario.email %>" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Salvar alterações</button>
+                </form>
+
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <a href="/" class="btn btn-outline-secondary">Voltar ao site</a>
+        </div>
 
     </div>
 

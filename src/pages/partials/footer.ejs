@@ -1,6 +1,175 @@
-    <footer class="bg-white text-center p-3 border-top mt-auto">
-        <p class="mb-0">© 2026 Biblioteca. Todos os direitos reservados.</p>
+<% const logado = typeof usuario !== 'undefined' && usuario; %>
+
+    <footer class="bg-white border-top mt-auto">
+        <div class="container py-4">
+            <div class="row gy-3 align-items-center text-center text-md-start">
+
+                <div class="col-12 col-md-4">
+                    <span class="fw-bold text-primary">📚 Biblioteca Virtual</span>
+                    <p class="text-secondary small mb-0">Busque, reserve e acompanhe seus empréstimos.</p>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <ul class="nav justify-content-center">
+                        <li class="nav-item"><a class="nav-link link-secondary" href="/">Home</a></li>
+                        <% if (!logado) { %>
+                            <li class="nav-item"><a class="nav-link link-secondary" href="/usuarios/login">Login</a></li>
+                            <li class="nav-item"><a class="nav-link link-secondary" href="/usuarios/cadastro">Cadastro</a></li>
+                        <% } else { %>
+                            <li class="nav-item"><a class="nav-link link-secondary" href="/usuarios/perfil">Meu perfil</a></li>
+                        <% } %>
+                    </ul>
+                </div>
+
+                <div class="col-12 col-md-4 text-md-end">
+                    <p class="text-secondary small mb-0">© 2026 Biblioteca. Todos os direitos reservados.</p>
+                </div>
+
+            </div>
+        </div>
     </footer>
+
+    <!-- Modal de confirmação (usado por qualquer <form data-confirm="mensagem">) -->
+    <div class="modal fade" id="modalConfirmar" tabindex="-1" aria-labelledby="modalConfirmarTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5 text-primary" id="modalConfirmarTitulo">Confirmar ação</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body" id="modalConfirmarTexto"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="modalConfirmarOk">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botão de voltar ao topo -->
+    <button type="button" id="voltarTopo"
+        class="btn btn-primary rounded-pill shadow position-fixed bottom-0 end-0 m-3 d-none"
+        aria-label="Voltar ao topo">↑ Topo</button>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        (() => {
+            const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+            // 1) Marca no menu a página em que o usuário está
+            const caminho = location.pathname;
+            document.querySelectorAll('#menuPrincipal a.nav-link:not(.dropdown-toggle)').forEach((a) => {
+                const prefixo = a.dataset.match;
+                const href = a.getAttribute('href');
+                const ativo = prefixo
+                    ? caminho.startsWith(prefixo)
+                    : href === '/'
+                        ? caminho === '/' || caminho === '/buscar'
+                        : caminho === href;
+
+                if (ativo) {
+                    a.classList.add('active', 'fw-semibold');
+                    a.setAttribute('aria-current', 'page');
+                }
+            });
+
+            // 2) Cards com [data-hover] ganham sombra e borda ao passar o mouse
+            document.querySelectorAll('[data-hover]').forEach((el) => {
+                el.addEventListener('mouseenter', () => {
+                    el.classList.remove('shadow-sm');
+                    el.classList.add('shadow', 'border-primary');
+                });
+                el.addEventListener('mouseleave', () => {
+                    el.classList.remove('shadow', 'border-primary');
+                    el.classList.add('shadow-sm');
+                });
+            });
+
+            // 3) <form data-loading="Texto..."> mostra um spinner no botão ao enviar
+            //    (não use junto com data-confirm no mesmo formulário)
+            document.querySelectorAll('form[data-loading]').forEach((form) => {
+                form.addEventListener('submit', () => {
+                    if (!form.checkValidity()) return;
+
+                    const btn = form.querySelector('button[type="submit"]');
+                    if (!btn) return;
+
+                    const spinner = document.createElement('span');
+                    spinner.className = 'spinner-border spinner-border-sm me-2';
+                    spinner.setAttribute('role', 'status');
+                    spinner.setAttribute('aria-hidden', 'true');
+
+                    btn.dataset.original = btn.innerHTML;
+                    btn.disabled = true;
+                    btn.replaceChildren(spinner, document.createTextNode(form.dataset.loading || 'Aguarde...'));
+                });
+            });
+
+            // se o usuário voltar pelo botão do navegador, devolve os botões ao normal
+            window.addEventListener('pageshow', (e) => {
+                if (!e.persisted) return;
+                document.querySelectorAll('button[data-original]').forEach((b) => {
+                    b.innerHTML = b.dataset.original;
+                    b.disabled = false;
+                });
+            });
+
+            // 4) <form data-confirm="Mensagem"> pede confirmação num modal antes de enviar
+            const modalEl = document.getElementById('modalConfirmar');
+            if (modalEl) {
+                const modal = new bootstrap.Modal(modalEl);
+                const texto = document.getElementById('modalConfirmarTexto');
+                const ok = document.getElementById('modalConfirmarOk');
+                let pendente = null;
+
+                document.addEventListener('submit', (e) => {
+                    const form = e.target;
+                    if (!(form instanceof HTMLFormElement) || !form.dataset.confirm) return;
+
+                    e.preventDefault();
+                    pendente = form;
+                    texto.textContent = form.dataset.confirm;
+                    modal.show();
+                });
+
+                ok.addEventListener('click', () => {
+                    if (!pendente) return;
+                    const form = pendente;
+                    pendente = null;
+                    modal.hide();
+                    form.submit();
+                });
+
+                modalEl.addEventListener('hidden.bs.modal', () => { pendente = null; });
+            }
+
+            // 5) Alertas de sucesso fecham sozinhos depois de 5 segundos
+            document.querySelectorAll('.alert-success.alert-dismissible').forEach((alerta) => {
+                setTimeout(() => bootstrap.Alert.getOrCreateInstance(alerta).close(), 5000);
+            });
+
+            // 6) <input data-filtro="#idDaTabela"> filtra as linhas da tabela enquanto digita
+            document.querySelectorAll('[data-filtro]').forEach((input) => {
+                const tabela = document.querySelector(input.dataset.filtro);
+                if (!tabela) return;
+
+                input.addEventListener('input', () => {
+                    const termo = semAcento(input.value.trim());
+                    tabela.querySelectorAll('tbody tr').forEach((linha) => {
+                        linha.classList.toggle('d-none', !semAcento(linha.textContent).includes(termo));
+                    });
+                });
+            });
+
+            // 7) Botão de voltar ao topo
+            const topo = document.getElementById('voltarTopo');
+            window.addEventListener('scroll', () => {
+                topo.classList.toggle('d-none', window.scrollY < 300);
+            });
+            topo.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+        })();
+    </script>
 
 </body>
 </html>

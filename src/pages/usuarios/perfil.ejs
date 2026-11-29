@@ -1,82 +1,99 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meu Perfil | Biblioteca</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
+<%- include('../partials/header', { titulo: 'Meu Perfil | Biblioteca' }) %>
 
-<body class="bg-light min-vh-100 d-flex flex-column">
+<%
+    const abaEdicao = !!erro;
+    const contar = (status) => emprestimos.filter((e) => e.status === status).length;
+%>
 
-    <header class="bg-primary text-white p-4">
-        <h1>Biblioteca</h1>
+<main class="container my-4 my-md-5 flex-grow-1">
 
-        <nav>
-            <ul class="nav">
-                <li class="nav-item">
-                    <a class="nav-link text-white" href="/">Home</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-white" href="/interface">Livros</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-white" href="/usuarios/logout">Sair</a>
-                </li>
-            </ul>
-        </nav>
-    </header>
+    <div class="bg-white p-4 rounded shadow">
 
-    <main class="container my-5 flex-grow-1">
-
-        <div class="bg-white p-4 rounded shadow">
-
-            <h2 class="text-primary mb-4">Meu perfil</h2>
-
-            <% if (erro) { %>
-                <div class="alert alert-danger"><%= erro %></div>
-            <% } %>
-
-            <div class="bg-light border rounded p-4 mb-4">
-                <h4>Informações da conta</h4>
-
-                <p><strong>Nome:</strong> <%= usuario.name %></p>
-                <p><strong>E-mail:</strong> <%= usuario.email %></p>
-                <p class="mb-0"><strong>Tipo de conta:</strong> <%= usuario.tipo %></p>
+        <!-- Cabeçalho do perfil -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div>
+                <h1 class="h3 text-primary mb-1">Olá, <%= usuario.name %>!</h1>
+                <p class="text-secondary mb-0">
+                    <%= usuario.email %>
+                    <span class="badge text-bg-secondary ms-1"><%= usuario.tipo %></span>
+                </p>
             </div>
 
-            <div class="bg-light border rounded p-4 mb-4">
-                <h4 class="text-primary mb-3">Editar informações</h4>
+            <a href="/" class="btn btn-primary">Buscar livros</a>
+        </div>
 
-                <form id="formPerfil" action="/usuarios/perfil" method="POST">
-
-                    <div class="mb-3">
-                        <label for="nome" class="form-label">Nome</label>
-                        <input type="text" class="form-control" id="nome" name="name"
-                            value="<%= usuario.name %>" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="email" class="form-label">E-mail</label>
-                        <input type="email" class="form-control" id="email" name="email"
-                            value="<%= usuario.email %>" required>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">
-                        Salvar alterações
-                    </button>
-
-                </form>
+        <% if (erro) { %>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <%= erro %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
             </div>
+        <% } %>
 
-            <div class="bg-light border rounded p-4">
-                <h4 class="text-primary mb-3">Meus empréstimos</h4>
+        <!-- Resumo dos empréstimos -->
+        <div class="row row-cols-2 row-cols-md-4 g-3 mb-4 text-center">
+            <div class="col">
+                <div class="bg-light border rounded p-3 h-100">
+                    <div class="fs-3 fw-bold text-primary"><%= contar('Pendente') %></div>
+                    <div class="small text-secondary">Pendentes</div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="bg-light border rounded p-3 h-100">
+                    <div class="fs-3 fw-bold text-primary"><%= contar('Aprovado') %></div>
+                    <div class="small text-secondary">Aprovados</div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="bg-light border rounded p-3 h-100">
+                    <div class="fs-3 fw-bold text-primary"><%= contar('Devolvido') %></div>
+                    <div class="small text-secondary">Devolvidos</div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="bg-light border rounded p-3 h-100">
+                    <div class="fs-3 fw-bold text-primary"><%= contar('Recusado') %></div>
+                    <div class="small text-secondary">Recusados</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Abas -->
+        <ul class="nav nav-tabs mb-4" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link <%= abaEdicao ? '' : 'active' %>" id="aba-emprestimos" type="button"
+                    data-bs-toggle="tab" data-bs-target="#painel-emprestimos" role="tab"
+                    aria-controls="painel-emprestimos" aria-selected="<%= !abaEdicao %>">
+                    Meus empréstimos
+                    <span class="badge text-bg-primary ms-1"><%= emprestimos.length %></span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link <%= abaEdicao ? 'active' : '' %>" id="aba-edicao" type="button"
+                    data-bs-toggle="tab" data-bs-target="#painel-edicao" role="tab"
+                    aria-controls="painel-edicao" aria-selected="<%= abaEdicao %>">
+                    Editar informações
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+
+            <!-- Empréstimos -->
+            <div class="tab-pane fade <%= abaEdicao ? '' : 'show active' %>" id="painel-emprestimos"
+                role="tabpanel" aria-labelledby="aba-emprestimos" tabindex="0">
 
                 <% if (emprestimos.length === 0) { %>
-                    <p class="mb-0">Você ainda não tem empréstimos.</p>
+                    <div class="bg-light border rounded p-4 text-center">
+                        <p class="mb-3">Você ainda não tem empréstimos.</p>
+                        <a href="/" class="btn btn-outline-primary">Encontrar um livro</a>
+                    </div>
                 <% } else { %>
+                    <label for="filtroEmprestimos" class="visually-hidden">Filtrar empréstimos</label>
+                    <input type="search" id="filtroEmprestimos" class="form-control mb-3"
+                        placeholder="Filtrar por livro ou status..." data-filtro="#tabelaEmprestimos">
+
                     <div class="table-responsive">
-                        <table class="table table-bordered table-hover bg-white">
+                        <table class="table table-bordered table-hover bg-white align-middle" id="tabelaEmprestimos">
                             <thead class="table-primary">
                                 <tr>
                                     <th>Livro</th>
@@ -95,6 +112,8 @@
                                                 <span class="badge bg-success">Aprovado</span>
                                             <% } else if (emp.status === 'Pendente') { %>
                                                 <span class="badge bg-warning text-dark">Pendente</span>
+                                            <% } else if (emp.status === 'Recusado') { %>
+                                                <span class="badge bg-danger">Recusado</span>
                                             <% } else { %>
                                                 <span class="badge bg-secondary"><%= emp.status %></span>
                                             <% } %>
@@ -107,17 +126,36 @@
                 <% } %>
             </div>
 
-            <a href="/" class="btn btn-outline-primary mt-4">
-                Voltar
-            </a>
+            <!-- Edição -->
+            <div class="tab-pane fade <%= abaEdicao ? 'show active' : '' %>" id="painel-edicao"
+                role="tabpanel" aria-labelledby="aba-edicao" tabindex="0">
+
+                <div class="bg-light border rounded p-4">
+                    <form id="formPerfil" action="/usuarios/perfil" method="POST" data-loading="Salvando...">
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-md-6">
+                                <label for="nome" class="form-label">Nome</label>
+                                <input type="text" class="form-control" id="nome" name="name"
+                                    value="<%= usuario.name %>" required>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label for="email" class="form-label">E-mail</label>
+                                <input type="email" class="form-control" id="email" name="email"
+                                    value="<%= usuario.email %>" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Salvar alterações</button>
+                    </form>
+                </div>
+            </div>
 
         </div>
 
-    </main>
+    </div>
 
-    <footer class="bg-white text-center p-3 border-top mt-auto">
-        <p class="mb-0">© 2026 Biblioteca. Todos os direitos reservados.</p>
-    </footer>
+</main>
 
-</body>
-</html>
+<%- include('../partials/footer') %>

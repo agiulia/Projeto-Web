@@ -1,43 +1,62 @@
-<div class="bg-white p-4 rounded shadow mb-4">
-    <div class="row g-4">
 
-        <div class="col-12 col-md-5">
-            <div class="bg-light border rounded d-flex align-items-center justify-content-center h-100 p-5">
-                <% if (livro.thumbnail) { %>
-                    <img src="<%= livro.thumbnail %>"
-                        alt="Capa de <%= livro.title %>"
-                        class="img-fluid rounded">
-                <% } else { %>
-                    <span class="text-muted">Sem capa</span>
-                <% } %>
-            </div>
-        </div>
+<div class="card h-100 border-0 shadow-sm">
 
-        <div class="col-12 col-md-7">
-            <div class="bg-light border rounded p-4 mb-4">
-                <h2 class="text-primary"><%= livro.title %></h2>
-                <p><strong>Autor:</strong> <%= livro.authors.join(', ') %></p>
-            </div>
+    <div class="bg-light d-flex align-items-center justify-content-center p-3"
+         style="height: 230px;">
 
-            <div class="bg-light border rounded p-4 mb-4">
-                <h3 class="text-primary">Sinopse</h3>
-                <p><%= livro.description %></p>
+        <% if (livro.thumbnail) { %>
+            <img src="<%= livro.thumbnail %>"
+                 alt="Capa de <%= livro.title %>"
+                 class="img-fluid rounded"
+                 style="max-height: 205px; max-width: 100%; object-fit: contain;">
+        <% } else { %>
+            <div class="text-secondary text-center">
+                <i class="bi bi-book fs-1"></i>
+                <p class="mb-0">Sem capa disponível</p>
             </div>
+        <% } %>
 
-            <div class="bg-light border rounded p-3">
-                <% if (usuario) { %>
-                    <form action="/emprestimos" method="POST">
-                        <input type="hidden" name="isbn" value="<%= livro.isbn || livro.id %>">
-                        <input type="hidden" name="titulo" value="<%= livro.title %>">
-                        <input type="hidden" name="autores" value="<%= livro.authors.join(', ') %>">
-                        <input type="hidden" name="thumbnail" value="<%= livro.thumbnail || '' %>">
-                        <input type="hidden" name="descricao" value="<%= livro.description || '' %>">
-                        <button type="submit" class="btn btn-primary w-100">Reservar livro</button>
-                    </form>
-                <% } else { %>
-                    <a href="/usuarios/login" class="btn btn-outline-primary w-100">Entre para reservar</a>
-                <% } %>
-            </div>
+    </div>
+
+    <div class="card-body d-flex flex-column">
+
+        <h5 class="text-primary fw-bold mb-2">
+            <%= livro.title %>
+        </h5>
+
+        <p class="small mb-3">
+            <strong>Autor:</strong>
+            <%= livro.authors.join(', ') %>
+        </p>
+
+        <div class="border-top pt-3 mt-auto">
+            <h6 class="text-primary fw-bold">Sinopse</h6>
+
+            <p class="text-secondary small mb-3"
+               style="display: -webkit-box; -webkit-line-clamp: 4;
+                      -webkit-box-orient: vertical; overflow: hidden;">
+                <%= livro.description || 'Sem descrição disponível.' %>
+            </p>
+
+            <% if (usuario) { %>
+                <form action="/emprestimos" method="POST">
+
+                    <input type="hidden" name="isbn" value="<%= livro.isbn || livro.id %>">
+                    <input type="hidden" name="titulo" value="<%= livro.title %>">
+                    <input type="hidden" name="autores" value="<%= livro.authors.join(', ') %>">
+                    <input type="hidden" name="thumbnail" value="<%= livro.thumbnail || '' %>">
+                    <input type="hidden" name="descricao" value="<%= livro.description || '' %>">
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Reservar livro
+                    </button>
+
+                </form>
+            <% } else { %>
+                <a href="/usuarios/login" class="btn btn-primary w-100">
+                    Entre para reservar
+                </a>
+            <% } %>
         </div>
 
     </div>

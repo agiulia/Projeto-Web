@@ -59,6 +59,88 @@
 
     </div>
 
+    <!-- LISTA DO ESTOQUE -->
+    <div class="bg-white p-4 rounded shadow mt-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <h2 class="text-primary mb-0">Livros em estoque</h2>
+
+            <span class="badge bg-primary rounded-pill">
+                <%= livros.length %> <%= livros.length === 1 ? 'título' : 'títulos' %>
+            </span>
+        </div>
+
+        <% if (livros.length === 0) { %>
+            <p class="mb-0">Nenhum livro no estoque.</p>
+        <% } else { %>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover bg-white align-middle">
+                    <thead class="table-primary">
+                        <tr>
+                            <th style="width: 70px;">Capa</th>
+                            <th>Título</th>
+                            <th>Autor</th>
+                            <th class="text-center">Disponíveis</th>
+                            <th class="text-center">Total</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <% livros.forEach((livro) => { %>
+                            <tr>
+                                <td>
+                                    <img src="<%= livro.thumbnail || 'https://placehold.co/60x80?text=Sem+capa' %>"
+                                        alt="Capa de <%= livro.titulo %>"
+                                        class="rounded border"
+                                        style="width: 48px; height: 64px; object-fit: cover;">
+                                </td>
+
+                                <td><%= livro.titulo %></td>
+
+                                <td><%= livro.autores || 'Não informado' %></td>
+
+                                <td class="text-center">
+                                    <% if (livro.qtd_disponivel === 0) { %>
+                                        <span class="badge bg-danger">Esgotado</span>
+                                    <% } else { %>
+                                        <span class="badge bg-success"><%= livro.qtd_disponivel %></span>
+                                    <% } %>
+                                </td>
+
+                                <td class="text-center"><%= livro.qtd_total %></td>
+
+                                <td>
+                                    <div class="d-flex gap-2">
+
+                                        <form action="/admin/livros/<%= livro.id %>/remover-exemplar" method="POST">
+                                            <button type="submit" class="btn btn-outline-primary btn-sm"
+                                                <%= livro.qtd_disponivel === 0 ? 'disabled' : '' %>>
+                                                Remover 1
+                                            </button>
+                                        </form>
+
+                                        <form action="/admin/livros/excluir" method="POST"
+                                            onsubmit="return confirm('Excluir este livro do acervo?')">
+                                            <input type="hidden" name="id" value="<%= livro.id %>">
+                                            <button type="submit" class="btn btn-danger btn-sm">Excluir livro</button>
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="form-text mb-0">
+                "Remover 1" tira um exemplar do estoque. "Excluir livro" remove o título inteiro do acervo.
+            </p>
+        <% } %>
+
+    </div>
+
 </main>
 
 <%- include('../partials/footer') %>

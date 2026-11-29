@@ -1,17 +1,24 @@
 <%- include('../partials/header', { titulo: 'Gerenciar usuários | Biblioteca' }) %>
 
-<main class="container my-5 flex-grow-1">
+<main class="container my-4 my-md-5 flex-grow-1">
 
     <div class="bg-white p-4 rounded shadow">
 
         <h2 class="text-primary mb-4">Gerenciar usuários</h2>
 
         <% if (erro) { %>
-            <div class="alert alert-danger"><%= erro %></div>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <%= erro %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+            </div>
         <% } %>
 
+        <label for="filtroUsuarios" class="visually-hidden">Filtrar usuários</label>
+        <input type="search" id="filtroUsuarios" class="form-control mb-3"
+            placeholder="Filtrar por nome, e-mail ou tipo..." data-filtro="#tabelaUsuarios">
+
         <div class="table-responsive">
-            <table class="table table-bordered table-hover bg-white align-middle">
+            <table class="table table-bordered table-hover bg-white align-middle" id="tabelaUsuarios">
                 <thead class="table-primary">
                     <tr>
                         <th>Nome</th>
@@ -46,7 +53,7 @@
                                         <% } %>
 
                                         <form action="/admin/usuarios/<%= u.id %>/excluir" method="POST"
-                                            onsubmit="return confirm('Excluir este usuário?')">
+                                            data-confirm="Excluir este usuário? Esta ação não pode ser desfeita.">
                                             <button type="submit" class="btn btn-danger btn-sm">Excluir</button>
                                         </form>
                                     </div>
