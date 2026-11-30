@@ -226,6 +226,7 @@ async function editUser(req, res) {
 }
 
 // PUT /usuarios/:id/role
+// PUT /usuarios/:id/role
 async function changeRole(req, res) {
     try {
         const id = Number(req.params.id);
@@ -234,19 +235,18 @@ async function changeRole(req, res) {
             return res.status(400).json({ error: 'ID inválido.' });
         }
 
-        const result = await updateRole(id, req.body.role);
-
-        // quando atualiza o proprio perfil atualiza os dados da sessao
         if (req.session.usuario.id === id) {
-            req.session.usuario.role = req.body.role;
+            return res.status(400).json({
+                error: 'Você não pode mudar o seu próprio tipo de conta.'
+            });
         }
 
+        const result = await updateRole(id, req.body.role);
         res.json(result);
     } catch (err) {
         handleError(res, err);
     }
 }
-
 // PUT /usuarios/:id/senha
 async function changePassword(req, res) {
     try {
