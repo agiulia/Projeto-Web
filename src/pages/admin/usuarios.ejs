@@ -50,6 +50,11 @@
                                                 <input type="hidden" name="role" value="user">
                                                 <button type="submit" class="btn btn-outline-primary btn-sm">Tornar usuário</button>
                                             </form>
+                                        <% } else { %>
+                                            <form action="/admin/usuarios/<%= u.id %>/role" method="POST">
+                                                <input type="hidden" name="role" value="admin">
+                                                <button type="submit" class="btn btn-outline-success btn-sm">Tornar admin</button>
+                                            </form>
                                         <% } %>
 
                                         <form action="/admin/usuarios/<%= u.id %>/excluir" method="POST"

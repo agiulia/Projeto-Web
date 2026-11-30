@@ -1,6 +1,6 @@
 const { getAllLoans, acceptLoan, rejectLoan, returnLoan } = require('../models/loanModels');
 const { createBook, deleteBook, getAllBooks, updateBook, searchBookbyId } = require('../models/bookModels');
-const { getAllUsers, updateRole, deleteUser } = require('../models/userModels');
+const { getAllUsers, getAllAdmins, updateRole, deleteUser } = require('../models/userModels');
 
 const STATUS_LABEL = {
     pendente: 'Pendente',
@@ -206,7 +206,8 @@ async function addCopy(req, res) {
 
 
 async function renderUsers(req, res, erro = null, status = 200) {
-    const usuarios = await getAllUsers();
+    const [comuns, admins] = await Promise.all([getAllUsers(), getAllAdmins()]); // o promise.all faz com que as duas ocorram ao mesmo tempo mas espere ambas terminarem para continuar
+    const usuarios = [...admins, ...comuns];
 
     res.status(status).render('admin/usuarios', {
         usuario: req.session.usuario,
