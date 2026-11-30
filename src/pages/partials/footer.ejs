@@ -46,6 +46,25 @@
         </div>
     </div>
 
+    <!-- Modal de erro (usado por qualquer <form data-erro-modal="Título">) -->
+    <div class="modal fade" id="modalErro" tabindex="-1" aria-labelledby="modalErroTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5 text-danger" id="modalErroTitulo">Não foi possível concluir</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-danger mb-0" role="alert" id="modalErroTexto"></div>
+                </div>
+                <div class="modal-footer">
+                    <a href="/" class="btn btn-primary d-none" id="modalErroLink">Ver mais</a>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Entendi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Botão de voltar ao topo -->
     <button type="button" id="voltarTopo"
         class="btn btn-primary rounded-pill shadow position-fixed bottom-0 end-0 m-3 d-none"
@@ -168,6 +187,76 @@
                 topo.classList.toggle('d-none', window.scrollY < 300);
             });
             topo.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+            // 8) <form data-erro-modal="Título do erro"> envia sem sair da página.
+            //    Se der certo, segue para a página para onde o servidor redirecionou;
+            //    se o servidor responder com erro, a mensagem aparece num modal.
+            //    Opcional: data-erro-link="/url" e data-erro-link-texto="Texto" adicionam um botão no modal.
+            const erroEl = document.getElementById('modalErro');
+            if (erroEl) {
+                const erroTitulo = document.getElementById('modalErroTitulo');
+                const erroTexto = document.getElementById('modalErroTexto');
+                const erroLink = document.getElementById('modalErroLink');
+
+                const mostrarErro = (form, mensagem) => {
+                    erroTitulo.textContent = form.dataset.erroModal || 'Não foi possível concluir';
+                    erroTexto.textContent = mensagem;
+
+                    if (form.dataset.erroLink) {
+                        erroLink.href = form.dataset.erroLink;
+                        erroLink.textContent = form.dataset.erroLinkTexto || 'Ver mais';
+                        erroLink.classList.remove('d-none');
+                    } else {
+                        erroLink.classList.add('d-none');
+                    }
+
+                    // o Bootstrap não empilha modais: fecha o que estiver aberto e só então abre o de erro
+                    const abrirErro = () => bootstrap.Modal.getOrCreateInstance(erroEl).show();
+                    const aberto = document.querySelector('.modal.show');
+                    if (aberto) {
+                        aberto.addEventListener('hidden.bs.modal', abrirErro, { once: true });
+                        bootstrap.Modal.getOrCreateInstance(aberto).hide();
+                    } else {
+                        abrirErro();
+                    }
+                };
+
+                const restaurarBotao = (form) => {
+                    const btn = form.querySelector('button[type="submit"]');
+                    if (btn && btn.dataset.original) {
+                        btn.innerHTML = btn.dataset.original;
+                        btn.disabled = false;
+                    }
+                };
+
+                document.addEventListener('submit', async (e) => {
+                    const form = e.target;
+                    if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-erro-modal')) return;
+
+                    e.preventDefault();
+
+                    try {
+                        const resp = await fetch(form.action, {
+                            method: 'POST',
+                            body: new URLSearchParams(new FormData(form)),
+                        });
+
+                        if (resp.ok) {
+                            window.location.href = resp.redirected ? resp.url : window.location.href;
+                            return;
+                        }
+
+                        // o servidor responde com um texto/HTML simples: pegamos só o texto da mensagem
+                        const doc = new DOMParser().parseFromString(await resp.text(), 'text/html');
+                        doc.querySelectorAll('a, script, style').forEach((n) => n.remove());
+                        mostrarErro(form, doc.body.textContent.trim() || 'Não foi possível concluir a operação.');
+                    } catch (err) {
+                        mostrarErro(form, 'Não foi possível conectar ao servidor. Tente novamente.');
+                    }
+
+                    restaurarBotao(form);
+                });
+            }
         })();
     </script>
 

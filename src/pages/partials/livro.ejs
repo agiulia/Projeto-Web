@@ -36,7 +36,9 @@
         <p class="small text-primary mt-auto mb-2">Clique para ver detalhes</p>
 
         <% if (usuario) { %>
-            <form action="/emprestimos" method="POST" data-loading="Reservando...">
+            <form action="/emprestimos" method="POST" data-loading="Reservando..."
+                data-erro-modal="Não foi possível reservar"
+                data-erro-link="/usuarios/perfil" data-erro-link-texto="Ver meus empréstimos">
                 <input type="hidden" name="isbn" value="<%= livro.isbn || livro.id %>">
                 <input type="hidden" name="titulo" value="<%= livro.title %>">
                 <input type="hidden" name="autores" value="<%= livro.authors.join(', ') %>">
