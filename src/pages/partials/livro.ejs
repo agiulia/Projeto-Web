@@ -42,7 +42,13 @@
                 <input type="hidden" name="autores" value="<%= livro.authors.join(', ') %>">
                 <input type="hidden" name="thumbnail" value="<%= livro.thumbnail || '' %>">
                 <input type="hidden" name="descricao" value="<%= livro.description || '' %>">
-                <button type="submit" class="btn btn-primary w-100">Reservar livro</button>
+                <% const jaPegou = typeof isbnsEmprestados !== 'undefined'
+                    && isbnsEmprestados.includes(String(livro.isbn || livro.id || '')); %>
+                <% if (jaPegou) { %>
+                    <button type="button" class="btn btn-outline-secondary w-100" disabled>Já reservado</button>
+                <% } else { %>
+                    <button type="submit" class="btn btn-primary w-100">Reservar livro</button>
+                <% } %>
             </form>
         <% } else { %>
             <a href="/usuarios/login" class="btn btn-primary w-100">Entre para reservar</a>

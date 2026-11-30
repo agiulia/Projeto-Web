@@ -86,6 +86,21 @@ async function searchLoansByUser(user_id) {
     ));
 }
 
+// ISBNs dos livros que o usuário já tem pendentes ou emprestados
+async function getActiveLoanIsbnsByUser(user_id) {
+    const rows = await withDB(db => db.all(
+        `SELECT DISTINCT b.isbn
+         FROM loans l
+         INNER JOIN books b ON b.id = l.book_id
+         WHERE l.user_id = ?
+         AND l.status IN ('pendente', 'aceito')
+         AND b.isbn IS NOT NULL`,
+        [user_id]
+    ));
+
+    return rows.map((row) => String(row.isbn));
+}
+
 // Buscar empréstimos pelo ID do livro
 async function searchLoansByBook(book_id) {
     return withDB(db => db.all(
@@ -437,6 +452,7 @@ async function getLoansDetailed(filters = {}) {
 module.exports = {
     createLoan,
     searchLoansByUser,
+    getActiveLoanIsbnsByUser,
     searchLoansByBook,
     acceptLoan,
     rejectLoan,
