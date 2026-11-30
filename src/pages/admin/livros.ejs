@@ -1,7 +1,9 @@
+
 <%- include('../partials/header', { titulo: 'Cadastrar livro | Biblioteca' }) %>
 
 <main class="container my-5 flex-grow-1">
 
+    <!-- CADASTRO DE LIVROS -->
     <div class="bg-white p-4 rounded shadow">
 
         <h2 class="text-primary mb-4">Cadastrar livro</h2>
@@ -18,63 +20,92 @@
 
             <div class="mb-3">
                 <label for="titulo" class="form-label">Título</label>
-                <input type="text" class="form-control" id="titulo" name="titulo" required>
+                <input type="text" class="form-control"
+                    id="titulo" name="titulo" required>
             </div>
 
             <div class="mb-3">
-                <label for="autores" class="form-label">Autores (separe por vírgula)</label>
-                <input type="text" class="form-control" id="autores" name="autores">
+                <label for="autores" class="form-label">
+                    Autores (separe por vírgula)
+                </label>
+                <input type="text" class="form-control"
+                    id="autores" name="autores">
             </div>
 
             <div class="row">
+
                 <div class="col-md-6 mb-3">
                     <label for="isbn" class="form-label">ISBN</label>
-                    <input type="text" class="form-control" id="isbn" name="isbn">
+                    <input type="text" class="form-control"
+                        id="isbn" name="isbn">
                 </div>
+
                 <div class="col-md-6 mb-3">
                     <label for="editora" class="form-label">Editora</label>
-                    <input type="text" class="form-control" id="editora" name="editora">
+                    <input type="text" class="form-control"
+                        id="editora" name="editora">
                 </div>
+
             </div>
 
             <div class="mb-3">
                 <label for="thumbnail" class="form-label">Link da capa</label>
-                <input type="url" class="form-control" id="thumbnail" name="thumbnail">
+                <input type="url" class="form-control"
+                    id="thumbnail" name="thumbnail">
             </div>
 
             <div class="mb-3">
                 <label for="descricao" class="form-label">Sinopse</label>
-                <textarea class="form-control" id="descricao" name="descricao" rows="4"></textarea>
+                <textarea class="form-control"
+                    id="descricao" name="descricao" rows="4"></textarea>
             </div>
 
             <div class="mb-3">
-                <label for="qtd_total" class="form-label">Quantidade de exemplares</label>
-                <input type="number" class="form-control" id="qtd_total" name="qtd_total"
+                <label for="qtd_total" class="form-label">
+                    Quantidade de exemplares
+                </label>
+                <input type="number" class="form-control"
+                    id="qtd_total" name="qtd_total"
                     min="1" value="1" required>
             </div>
 
-            <button type="submit" class="btn btn-primary">Cadastrar</button>
-            <a href="/admin/perfilAdmin" class="btn btn-outline-primary">Voltar</a>
+            <button type="submit" class="btn btn-primary">
+                Cadastrar
+            </button>
+
+            <a href="/admin/perfilAdmin" class="btn btn-outline-primary">
+                Voltar
+            </a>
+
         </form>
 
     </div>
+
 
     <!-- LISTA DO ESTOQUE -->
     <div class="bg-white p-4 rounded shadow mt-4">
 
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+
             <h2 class="text-primary mb-0">Livros em estoque</h2>
 
             <span class="badge bg-primary rounded-pill">
-                <%= livros.length %> <%= livros.length === 1 ? 'título' : 'títulos' %>
+                <%= livros.length %>
+                <%= livros.length === 1 ? 'título' : 'títulos' %>
             </span>
+
         </div>
 
         <% if (livros.length === 0) { %>
+
             <p class="mb-0">Nenhum livro no estoque.</p>
+
         <% } else { %>
+
             <div class="table-responsive">
+
                 <table class="table table-bordered table-hover bg-white align-middle">
+
                     <thead class="table-primary">
                         <tr>
                             <th style="width: 70px;">Capa</th>
@@ -82,13 +113,17 @@
                             <th>Autor</th>
                             <th class="text-center">Disponíveis</th>
                             <th class="text-center">Total</th>
-                            <th>Ações</th>
+                            <th class="text-center">Ações</th>
                         </tr>
                     </thead>
 
                     <tbody>
+
                         <% livros.forEach((livro) => { %>
+
                             <tr>
+
+                                <!-- CAPA -->
                                 <td>
                                     <img src="<%= livro.thumbnail || 'https://placehold.co/60x80?text=Sem+capa' %>"
                                         alt="Capa de <%= livro.titulo %>"
@@ -96,50 +131,319 @@
                                         style="width: 48px; height: 64px; object-fit: cover;">
                                 </td>
 
-                                <td><%= livro.titulo %></td>
-
-                                <td><%= livro.autores || 'Não informado' %></td>
-
-                                <td class="text-center">
-                                    <% if (livro.qtd_disponivel === 0) { %>
-                                        <span class="badge bg-danger">Esgotado</span>
-                                    <% } else { %>
-                                        <span class="badge bg-success"><%= livro.qtd_disponivel %></span>
-                                    <% } %>
-                                </td>
-
-                                <td class="text-center"><%= livro.qtd_total %></td>
-
+                                <!-- TÍTULO -->
                                 <td>
-                                    <div class="d-flex gap-2">
-
-                                        <form action="/admin/livros/<%= livro.id %>/remover-exemplar" method="POST">
-                                            <button type="submit" class="btn btn-outline-primary btn-sm"
-                                                <%= livro.qtd_disponivel === 0 ? 'disabled' : '' %>>
-                                                Remover 1
-                                            </button>
-                                        </form>
-
-                                        <form action="/admin/livros/excluir" method="POST"
-                                            onsubmit="return confirm('Excluir este livro do acervo?')">
-                                            <input type="hidden" name="id" value="<%= livro.id %>">
-                                            <button type="submit" class="btn btn-danger btn-sm">Excluir livro</button>
-                                        </form>
-
-                                    </div>
+                                    <%= livro.titulo %>
                                 </td>
+
+                                <!-- AUTOR -->
+                                <td>
+                                    <%= livro.autores || 'Não informado' %>
+                                </td>
+
+                                <!-- DISPONÍVEIS -->
+                                <td class="text-center">
+
+                                    <% if (livro.qtd_disponivel === 0) { %>
+
+                                        <span class="badge bg-danger">
+                                            Esgotado
+                                        </span>
+
+                                    <% } else { %>
+
+                                        <span class="badge bg-success">
+                                            <%= livro.qtd_disponivel %>
+                                        </span>
+
+                                    <% } %>
+
+                                </td>
+
+                                <!-- TOTAL -->
+                                <td class="text-center">
+                                    <%= livro.qtd_total %>
+                                </td>
+
+                                <!-- AÇÕES -->
+                                <td class="text-center">
+
+                                    <button type="button"
+                                        class="btn btn-primary btn-sm"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalEstoque<%= livro.id %>">
+
+                                        <i class="bi bi-box-seam"></i>
+                                        Gerenciar
+
+                                    </button>
+
+                                </td>
+
                             </tr>
+
                         <% }) %>
+
                     </tbody>
+
                 </table>
+
             </div>
 
             <p class="form-text mb-0">
-                "Remover 1" tira um exemplar do estoque. "Excluir livro" remove o título inteiro do acervo.
+                Clique em Gerenciar para adicionar, retirar ou excluir exemplares.
             </p>
+
         <% } %>
 
     </div>
+
+
+    <!-- MODAIS DE GERENCIAMENTO -->
+    <% livros.forEach((livro) => { %>
+
+        <div class="modal fade"
+            id="modalEstoque<%= livro.id %>"
+            tabindex="-1"
+            aria-labelledby="modalEstoqueLabel<%= livro.id %>"
+            aria-hidden="true">
+
+            <div class="modal-dialog modal-dialog-centered">
+
+                <div class="modal-content">
+
+                    <!-- CABEÇALHO -->
+                    <div class="modal-header">
+
+                        <h5 class="modal-title text-primary"
+                            id="modalEstoqueLabel<%= livro.id %>">
+
+                            <i class="bi bi-box-seam"></i>
+                            Gerenciar estoque
+
+                        </h5>
+
+                        <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Fechar">
+                        </button>
+
+                    </div>
+
+
+                    <div class="modal-body">
+
+                        <!-- INFORMAÇÕES DO LIVRO -->
+                        <div class="d-flex align-items-center gap-3 mb-4">
+
+                            <img src="<%= livro.thumbnail || 'https://placehold.co/60x80?text=Sem+capa' %>"
+                                alt="Capa de <%= livro.titulo %>"
+                                class="rounded border"
+                                style="width: 55px; height: 75px; object-fit: cover;">
+
+                            <div>
+
+                                <strong>
+                                    <%= livro.titulo %>
+                                </strong>
+
+                                <p class="text-muted mb-0 small">
+                                    <%= livro.autores || 'Autor não informado' %>
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- RESUMO DO ESTOQUE -->
+                        <div class="row text-center mb-4">
+
+                            <div class="col-4">
+
+                                <h4>
+                                    <%= livro.qtd_total %>
+                                </h4>
+
+                                <small class="text-muted">
+                                    Total
+                                </small>
+
+                            </div>
+
+                            <div class="col-4">
+
+                                <h4 class="text-success">
+                                    <%= livro.qtd_disponivel %>
+                                </h4>
+
+                                <small class="text-muted">
+                                    Disponíveis
+                                </small>
+
+                            </div>
+
+                            <div class="col-4">
+
+                                <h4 class="text-danger">
+                                    <%= livro.qtd_total - livro.qtd_disponivel %>
+                                </h4>
+
+                                <small class="text-muted">
+                                    Emprestados
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ADICIONAR AO ESTOQUE -->
+                        <div class="border rounded p-3 mb-3">
+
+                            <h6 class="text-success mb-3">
+
+                                <i class="bi bi-plus-circle"></i>
+                                Adicionar ao estoque
+
+                            </h6>
+
+                            <form action="/admin/livros/<%= livro.id %>/adicionar-exemplar"
+                                method="POST">
+
+                                <label class="form-label">
+                                    Quantidade para adicionar
+                                </label>
+
+                                <div class="input-group">
+
+                                    <input type="number"
+                                        name="q"
+                                        class="form-control"
+                                        min="1"
+                                        value="1"
+                                        required>
+
+                                    <button type="submit"
+                                        class="btn btn-success">
+
+                                        <i class="bi bi-plus-lg"></i>
+                                        Adicionar
+
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                        </div>
+
+
+                        <!-- RETIRAR DO ESTOQUE -->
+                        <div class="border rounded p-3 mb-3">
+
+                            <h6 class="text-warning mb-3">
+
+                                <i class="bi bi-dash-circle"></i>
+                                Retirar do estoque
+
+                            </h6>
+
+                            <form action="/admin/livros/<%= livro.id %>/remover-exemplar"
+                                method="POST">
+
+                                <label class="form-label">
+
+                                    Quantidade para retirar
+                                    (Disponíveis: <%= livro.qtd_disponivel %>)
+
+                                </label>
+
+                                <div class="input-group">
+
+                                    <input type="number"
+                                        name="q"
+                                        class="form-control"
+                                        min="1"
+                                        max="<%= livro.qtd_disponivel %>"
+                                        value="1"
+                                        required
+                                        <%= livro.qtd_disponivel === 0 ? 'disabled' : '' %>>
+
+                                    <button type="submit"
+                                        class="btn btn-warning"
+                                        <%= livro.qtd_disponivel === 0 ? 'disabled' : '' %>>
+
+                                        <i class="bi bi-dash-lg"></i>
+                                        Retirar
+
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                        </div>
+
+
+                        <!-- EXCLUIR LIVRO -->
+                        <div class="border border-danger rounded p-3">
+
+                            <h6 class="text-danger mb-2">
+
+                                <i class="bi bi-trash"></i>
+                                Excluir livro
+
+                            </h6>
+
+                            <p class="small text-muted">
+                                Essa operação remove completamente o livro do acervo.
+                            </p>
+
+                            <form action="/admin/livros/excluir"
+                                method="POST"
+                                onsubmit="return confirm('Tem certeza que deseja excluir este livro permanentemente?')">
+
+                                <input type="hidden"
+                                    name="id"
+                                    value="<%= livro.id %>">
+
+                                <button type="submit"
+                                    class="btn btn-danger w-100">
+
+                                    <i class="bi bi-trash"></i>
+                                    Excluir livro permanentemente
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- RODAPÉ -->
+                    <div class="modal-footer">
+
+                        <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+
+                            Fechar
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    <% }) %>
 
 </main>
 

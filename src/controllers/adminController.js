@@ -145,8 +145,14 @@ async function removeBookAdmin(req, res) {
 // POST /admin/livros/:id/remover-exemplar  (tira 1 exemplar do estoque)
 async function removeCopy(req, res) {
     try {
+
         const id = Number(req.params.id);
+        const quantidade_excluir = Number(req.body.q);
         const book = await searchBookbyId(id);
+
+        if (!Number.isInteger(quantidade_excluir) || quantidade_excluir <= 0) {
+            throw new Error('A quantidade deve ser um número inteiro maior que zero.');
+        }
 
         if (!book) {
             throw new Error('Livro não encontrado.');
@@ -155,11 +161,15 @@ async function removeCopy(req, res) {
         if (book.qtd_disponivel <= 0) {
             throw new Error('Não há exemplares disponíveis para remover (todos estão emprestados).');
         }
-
+        if (book.qtd_disponivel < quantidade_excluir) {
+            throw new Error('Não há exemplares disponíveis para remover.');
+        }
         // tira 1 do total e 1 dos disponíveis, assim os empréstimos ativos continuam batendo
-        await updateBook(id, undefined, undefined, undefined, book.qtd_total - 1, book.qtd_disponivel - 1);
+        await updateBook(id, undefined, undefined, undefined, book.qtd_total - quantidade_excluir, book.qtd_disponivel - quantidade_excluir);
 
-        await renderBooks(req, res, { sucesso: `1 exemplar de "${book.titulo}" removido do estoque.` });
+        await renderBooks(req, res, {
+            sucesso: `${quantidade_excluir} exemplar(es) de "${book.titulo}" removido(s) do estoque.`
+        });
     } catch (err) {
         console.error(err);
         await renderBooks(req, res, { erro: err.message, status: 400 });
