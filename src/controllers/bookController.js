@@ -9,7 +9,6 @@ const {
     searchBookbyAuthor,
     searchBookbyEditor,
 } = require('../models/bookModels');
-const { getActiveLoanIsbnsByUser } = require('../models/loanModels');
 
 async function buscar(req, res) {
     const busca = req.query.busca;
@@ -19,23 +18,19 @@ async function buscar(req, res) {
     }
 
     try {
-        const livros = pesquisarPor == "autor"
-            ? await searchBooksByAuthor(busca)
-            : await searchBooks(busca);
-
-        // ISBNs que o usuário logado já reservou/pegou (usado para avisar no modal e nos cards)
-        const isbnsEmprestados = req.session.usuario
-            ? await getActiveLoanIsbnsByUser(req.session.usuario.id)
-            : [];
-
-        res.render('index', { livros, busca, erro: null, isbnsEmprestados });
+        if (pesquisarPor == "autor"){
+            const livros = await searchBooksByAuthor(busca);
+        res.render('index', { livros, busca, erro: null });
+        } else {
+        const livros = await searchBooks(busca);
+        res.render('index', { livros, busca, erro: null });
+        }
     } catch (err) {
         console.error(err.message);
         res.status(500).render('index', {
             livros: [],
             busca,
-            erro: 'Não foi possível buscar os livros.',
-            isbnsEmprestados: []
+            erro: 'Não foi possível buscar os livros.'
         });
     }
 }

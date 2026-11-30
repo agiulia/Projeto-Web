@@ -47,20 +47,13 @@
 
                         <div class="bg-light border rounded p-3">
                             <% if (typeof usuario !== 'undefined' && usuario) { %>
-                                <!-- aviso: aparece quando o usuário já reservou/pegou este livro -->
-                                <div id="reservaAviso" class="alert alert-warning d-none mb-3" role="alert">
-                                    <strong>Você já reservou este livro.</strong>
-                                    Ele está pendente ou emprestado para você. Acompanhe em
-                                    <a href="/usuarios/perfil" class="alert-link">Meu perfil</a>.
-                                </div>
-
                                 <form action="/emprestimos" method="POST" data-loading="Reservando...">
                                     <input type="hidden" name="isbn" id="reservaIsbn">
                                     <input type="hidden" name="titulo" id="reservaTitulo">
                                     <input type="hidden" name="autores" id="reservaAutores">
                                     <input type="hidden" name="thumbnail" id="reservaThumbnail">
                                     <input type="hidden" name="descricao" id="reservaDescricao">
-                                    <button type="submit" id="reservaBotao" class="btn btn-primary w-100">Reservar livro</button>
+                                    <button type="submit" class="btn btn-primary w-100">Reservar livro</button>
                                 </form>
                             <% } else { %>
                                 <a href="/usuarios/login" class="btn btn-primary w-100">Entre para reservar</a>
@@ -85,9 +78,6 @@
     (() => {
         const modalEl = document.getElementById('modalLivro');
         const porId = (id) => document.getElementById(id);
-
-        // ISBNs dos livros que o usuário logado já reservou ou pegou (enviados pelo servidor)
-        const jaEmprestados = JSON.parse('<%- JSON.stringify(typeof isbnsEmprestados !== \'undefined\' ? isbnsEmprestados : []).replace(/</g, \'\\u003c\') %>');
 
         // 1) Clique (ou Enter/Espaço) em um card [data-livro] abre o modal.
         //    Cliques em botões, links e formulários dentro do card (ex.: Reservar) não abrem.
@@ -167,11 +157,6 @@
                 porId('reservaAutores').value = d.autores || '';
                 porId('reservaThumbnail').value = d.capa || '';
                 porId('reservaDescricao').value = d.sinopse || '';
-
-                // avisa (e bloqueia) se o usuário já reservou/pegou este livro
-                const jaPegou = !!d.isbn && jaEmprestados.includes(String(d.isbn));
-                porId('reservaAviso').classList.toggle('d-none', !jaPegou);
-                porId('reservaBotao').disabled = jaPegou;
             }
         });
     })();
