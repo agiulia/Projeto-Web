@@ -1,59 +1,163 @@
-<%- include('partials/header', { titulo: 'Informações do Livro' }) %>
+<!--
+    Modal com as informações de um livro (antigo interface.ejs).
+    É incluído no index.ejs (include do arquivo interface).
+    Abre ao clicar em qualquer card que tenha o atributo data-livro (veja partials/livro.ejs).
+-->
+<div class="modal fade" id="modalLivro" tabindex="-1" aria-labelledby="modalLivroTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable modal-fullscreen-md-down">
+        <div class="modal-content">
 
-<main class="container my-5 flex-grow-1">
-
-    <div class="bg-white p-4 rounded shadow">
-
-        <div class="row g-4">
-
-            <!-- Capa -->
-            <div class="col-12 col-md-5">
-                <div class="bg-light border rounded d-flex align-items-center justify-content-center h-100 p-5">
-                    <img src="imagem-livro.jpg"
-                        alt="Imagem do livro"
-                        class="img-fluid rounded">
-                </div>
+            <div class="modal-header">
+                <h2 class="modal-title h4 text-primary" id="modalLivroTitulo">Informações do livro</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
 
-            <!-- Informações -->
-            <div class="col-12 col-md-7">
+            <div class="modal-body">
 
-                <div class="bg-light border rounded p-4 mb-4">
-                    <h2 class="text-primary">Informações do livro</h2>
-                    <p><strong>Título:</strong> Nome do livro</p>
-                    <p><strong>Autor:</strong> Nome do autor</p>
-                    <p><strong>Editora:</strong> Nome da editora</p>
-                    <p><strong>Ano de publicação:</strong> 2026</p>
-                    <p><strong>Gênero:</strong> Ficção</p>
+                <div class="row g-4">
+
+                    <!-- Capa -->
+                    <div class="col-12 col-md-5">
+                        <div class="bg-light border rounded d-flex align-items-center justify-content-center h-100 p-3 p-md-4">
+                            <div class="row justify-content-center w-100">
+                                <!-- no celular a capa usa ~80% da largura; do tablet para cima, a caixa inteira -->
+                                <div class="col-10 col-sm-8 col-md-12 text-center">
+                                    <img id="livroCapa" src="" alt="Capa do livro" class="img-fluid w-100 rounded shadow d-none">
+                                    <span id="livroSemCapa" class="text-muted d-none">Sem capa</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Informações -->
+                    <div class="col-12 col-md-7">
+
+                        <div class="bg-light border rounded p-4 mb-4">
+                            <p><strong>Título:</strong> <span id="livroTitulo"></span></p>
+                            <p><strong>Autor:</strong> <span id="livroAutores"></span></p>
+                            <p><strong>Editora:</strong> <span id="livroEditora"></span></p>
+                            <p><strong>Ano de publicação:</strong> <span id="livroAno"></span></p>
+                            <p class="mb-0"><strong>Gênero:</strong> <span id="livroGenero"></span></p>
+                        </div>
+
+                        <div class="bg-light border rounded p-4 mb-4">
+                            <h3 class="h5 text-primary">Sinopse</h3>
+                            <div id="livroSinopse"></div>
+                        </div>
+
+                        <div class="bg-light border rounded p-3">
+                            <% if (typeof usuario !== 'undefined' && usuario) { %>
+                                <form action="/emprestimos" method="POST" data-loading="Reservando...">
+                                    <input type="hidden" name="isbn" id="reservaIsbn">
+                                    <input type="hidden" name="titulo" id="reservaTitulo">
+                                    <input type="hidden" name="autores" id="reservaAutores">
+                                    <input type="hidden" name="thumbnail" id="reservaThumbnail">
+                                    <input type="hidden" name="descricao" id="reservaDescricao">
+                                    <button type="submit" class="btn btn-primary w-100">Reservar livro</button>
+                                </form>
+                            <% } else { %>
+                                <a href="/usuarios/login" class="btn btn-primary w-100">Entre para reservar</a>
+                            <% } %>
+                        </div>
+
+                    </div>
+
                 </div>
 
-                <div class="bg-light border rounded p-4 mb-4">
-                    <h3 class="text-primary">Sinopse</h3>
-                    <p>
-                        Aqui ficará a descrição ou sinopse do livro,
-                        apresentando um resumo da história e suas
-                        principais informações.
-                    </p>
-                </div>
+            </div>
 
-                <div class="bg-light border rounded p-3">
-                    <button type="button" class="btn btn-primary w-100">
-                        Reservar livro
-                    </button>
-                </div>
-
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Voltar</button>
             </div>
 
         </div>
-
-        <div class="mt-4">
-            <a href="/" class="btn btn-outline-primary">
-                Voltar
-            </a>
-        </div>
-
     </div>
+</div>
 
-</main>
+<script>
+    (() => {
+        const modalEl = document.getElementById('modalLivro');
+        const porId = (id) => document.getElementById(id);
 
-<%- include('partials/footer') %>
+        // 1) Clique (ou Enter/Espaço) em um card [data-livro] abre o modal.
+        //    Cliques em botões, links e formulários dentro do card (ex.: Reservar) não abrem.
+        const abrir = (card) => bootstrap.Modal.getOrCreateInstance(modalEl).show(card);
+
+        document.addEventListener('click', (e) => {
+            const card = e.target.closest('[data-livro]');
+            if (!card || e.target.closest('a, button, form, input')) return;
+            abrir(card);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            const card = e.target.closest ? e.target.closest('[data-livro]') : null;
+            if (!card || e.target !== card) return;
+            e.preventDefault();
+            abrir(card);
+        });
+
+        // 2) Preenche o modal com os dados do card clicado
+        modalEl.addEventListener('show.bs.modal', (e) => {
+            const d = e.relatedTarget.dataset;
+
+            porId('livroTitulo').textContent = d.titulo;
+            porId('livroAutores').textContent = d.autores || 'Não informado';
+            porId('livroEditora').textContent = d.editora || 'Não informada';
+            porId('livroAno').textContent = d.ano || 'Não informado';
+            porId('livroGenero').textContent = d.genero || 'Não informado';
+
+            const capa = porId('livroCapa');
+            const semCapa = porId('livroSemCapa');
+            capa.classList.toggle('d-none', !d.capa);
+            semCapa.classList.toggle('d-none', !!d.capa);
+            if (d.capa) {
+                // mostra já a miniatura (esticada até a largura da caixa)...
+                capa.dataset.atual = d.capa;
+                capa.src = d.capa;
+                capa.alt = 'Capa de ' + d.titulo;
+
+                // ...e tenta trocar por uma versão maior do Google Books, que fica mais nítida.
+                // Se a versão maior não existir ou não for maior de verdade, continua a miniatura.
+                const maior = d.capa
+                    .replace(/^http:\/\//, 'https://')
+                    .replace('zoom=1', 'zoom=3')
+                    .replace('&edge=curl', '');
+
+                if (maior !== d.capa) {
+                    const teste = new Image();
+                    teste.onload = () => {
+                        const mesmoLivro = capa.dataset.atual === d.capa;
+                        if (mesmoLivro && teste.naturalWidth > capa.naturalWidth) capa.src = maior;
+                    };
+                    teste.src = maior;
+                }
+            }
+
+            // a sinopse do Google às vezes vem com tags HTML: viram texto puro e parágrafos
+            const texto = (d.sinopse || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n');
+            const doc = new DOMParser().parseFromString(texto, 'text/html');
+            doc.querySelectorAll('script, style').forEach((n) => n.remove());
+            const limpo = doc.body.textContent;
+            const caixa = porId('livroSinopse');
+            caixa.replaceChildren();
+
+            const paragrafos = limpo.split(/\n+/).map((t) => t.trim()).filter(Boolean);
+            (paragrafos.length ? paragrafos : ['Sem descrição']).forEach((t) => {
+                const p = document.createElement('p');
+                p.className = 'mb-2';
+                p.textContent = t;
+                caixa.appendChild(p);
+            });
+
+            // dados do formulário de reserva (só existe quando o usuário está logado)
+            if (porId('reservaIsbn')) {
+                porId('reservaIsbn').value = d.isbn || '';
+                porId('reservaTitulo').value = d.titulo || '';
+                porId('reservaAutores').value = d.autores || '';
+                porId('reservaThumbnail').value = d.capa || '';
+                porId('reservaDescricao').value = d.sinopse || '';
+            }
+        });
+    })();
+</script>

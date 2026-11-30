@@ -188,82 +188,14 @@
 
 </main>
 
-<!-- MODAL DE DETALHES DO LIVRO -->
-<div class="modal fade" id="modalLivro" tabindex="-1" aria-labelledby="modalLivroTitulo" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-
-            <div class="modal-header">
-                <h2 class="modal-title h5 text-primary" id="modalLivroTitulo"></h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-            </div>
-
-            <div class="modal-body">
-                <div class="row g-4">
-
-                    <div class="col-12 col-md-4">
-                        <div class="bg-light border rounded p-3 text-center">
-                            <img id="modalLivroCapa" class="img-fluid rounded d-none" alt="">
-                            <span id="modalLivroSemCapa" class="text-muted d-none">Sem capa</span>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-md-8">
-                        <p class="mb-1"><strong>Autor:</strong> <span id="modalLivroAutores"></span></p>
-                        <p><strong>Editora:</strong> <span id="modalLivroEditora"></span></p>
-
-                        <h3 class="h6 text-primary">Sinopse</h3>
-                        <div id="modalLivroSinopse"></div>
-                    </div>
-
-                </div>
-            </div>
-
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Fechar</button>
-            </div>
-
-        </div>
-    </div>
-</div>
+<!-- MODAL DE DETALHES DO LIVRO (pages/interface.ejs) -->
+<%- include('interface') %>
 
 <script>
     // mantém "Autor" marcado quando a busca foi feita por autor
     if (new URLSearchParams(location.search).get('pesquisarPor') === 'autor') {
         document.getElementById('porAutor').checked = true;
     }
-
-    // preenche o modal com os dados do livro clicado
-    document.getElementById('modalLivro').addEventListener('show.bs.modal', (e) => {
-        const d = e.relatedTarget.dataset;
-
-        document.getElementById('modalLivroTitulo').textContent = d.titulo;
-        document.getElementById('modalLivroAutores').textContent = d.autores || 'Não informado';
-        document.getElementById('modalLivroEditora').textContent = d.editora || 'Não informada';
-
-        const capa = document.getElementById('modalLivroCapa');
-        const semCapa = document.getElementById('modalLivroSemCapa');
-        capa.classList.toggle('d-none', !d.capa);
-        semCapa.classList.toggle('d-none', !!d.capa);
-        if (d.capa) {
-            capa.src = d.capa;
-            capa.alt = 'Capa de ' + d.titulo;
-        }
-
-        // a sinopse do Google às vezes vem com tags HTML: viram texto puro e parágrafos
-        const texto = (d.sinopse || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n');
-        const limpo = new DOMParser().parseFromString(texto, 'text/html').body.textContent;
-        const caixa = document.getElementById('modalLivroSinopse');
-        caixa.replaceChildren();
-
-        const paragrafos = limpo.split(/\n+/).map((t) => t.trim()).filter(Boolean);
-        (paragrafos.length ? paragrafos : ['Sem descrição']).forEach((t) => {
-            const p = document.createElement('p');
-            p.className = 'mb-2';
-            p.textContent = t;
-            caixa.appendChild(p);
-        });
-    });
 </script>
 
 <%- include('partials/footer') %>

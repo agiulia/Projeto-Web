@@ -34,7 +34,9 @@ async function searchBooks(term) {
             authors: info.authors || [],
             description: info.description || 'Sem descrição',
             thumbnail: info.imageLinks?.thumbnail || null,
-            publisher: info.publisher || null
+            publisher: info.publisher || null,
+            year: info.publishedDate ? info.publishedDate.slice(0, 4) : null,
+            categories: info.categories || []
         };
     });
 }
