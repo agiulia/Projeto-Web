@@ -14,6 +14,7 @@ router.post('/emprestimos/:id/devolver', requireAdmin, adminController.giveBack)
 router.get('/livros', requireAdmin, adminController.showBookForm);
 router.post('/livros', requireAdmin, adminController.addBook);
 router.post('/livros/excluir', requireAdmin, adminController.removeBookAdmin);
+router.post('/livros/:id/adicionar-exemplar', requireAdmin, adminController.addCopy);
 router.post('/livros/:id/remover-exemplar', requireAdmin, adminController.removeCopy);
 
 router.get('/usuarios', requireAdmin, adminController.showUsers);

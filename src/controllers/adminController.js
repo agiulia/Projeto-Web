@@ -176,6 +176,33 @@ async function removeCopy(req, res) {
     }
 }
 
+// POST /admin/livros/:id/adicionar-exemplar  (soma exemplares ao estoque)
+async function addCopy(req, res) {
+    try {
+        const id = Number(req.params.id);
+        const quantidade_adicionar = Number(req.body.q);
+        const book = await searchBookbyId(id);
+
+        if (!Number.isInteger(quantidade_adicionar) || quantidade_adicionar <= 0) {
+            throw new Error('A quantidade deve ser um número inteiro maior que zero.');
+        }
+
+        if (!book) {
+            throw new Error('Livro não encontrado.');
+        }
+
+        // soma no total e nos disponíveis, assim os empréstimos ativos continuam batendo
+        await updateBook(id, undefined, undefined, undefined, book.qtd_total + quantidade_adicionar, book.qtd_disponivel + quantidade_adicionar);
+
+        await renderBooks(req, res, {
+            sucesso: `${quantidade_adicionar} exemplar(es) de "${book.titulo}" adicionado(s) ao estoque.`
+        });
+    } catch (err) {
+        console.error(err);
+        await renderBooks(req, res, { erro: err.message, status: 400 });
+    }
+}
+
 
 
 async function renderUsers(req, res, erro = null, status = 200) {
@@ -241,6 +268,7 @@ module.exports = {
     addBook,
     removeBookAdmin,
     removeCopy,
+    addCopy,
     showUsers,
     changeUserRole,
     removeUserAdmin
