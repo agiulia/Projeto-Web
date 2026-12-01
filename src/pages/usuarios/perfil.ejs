@@ -1,3 +1,4 @@
+
 <%- include('../partials/header', { titulo: 'Meu Perfil | Biblioteca' }) %>
 
 <%
@@ -131,6 +132,10 @@
                 role="tabpanel" aria-labelledby="aba-edicao" tabindex="0">
 
                 <div class="bg-light border rounded p-4">
+
+                    <!-- Formulário de edição de informações -->
+                    <h5 class="mb-3">Informações pessoais</h5>
+
                     <form id="formPerfil" action="/usuarios/perfil" method="POST" data-loading="Salvando...">
 
                         <div class="row g-3 mb-3">
@@ -149,6 +154,70 @@
 
                         <button type="submit" class="btn btn-primary">Salvar alterações</button>
                     </form>
+
+                    <!-- Divisor -->
+                    <hr class="my-4">
+
+                    <!-- Formulário de alteração de senha -->
+                    <h5 class="mb-2">Alterar senha</h5>
+
+                    <p class="text-secondary small">
+                        Informe sua senha atual para cadastrar uma nova senha.
+                    </p>
+
+                    <form id="formSenha"
+                        action="/usuarios/<%= usuario.id %>/senha"
+                        method="POST">
+
+                        <div class="mb-3">
+                            <label for="currentPassword" class="form-label">
+                                Senha atual
+                            </label>
+
+                            <input type="password"
+                                class="form-control"
+                                id="currentPassword"
+                                name="currentPassword"
+                                autocomplete="current-password"
+                                required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="newPassword" class="form-label">
+                                Nova senha
+                            </label>
+
+                            <input type="password"
+                                class="form-control"
+                                id="newPassword"
+                                name="newPassword"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label">
+                                Confirmar nova senha
+                            </label>
+
+                            <input type="password"
+                                class="form-control"
+                                id="confirmPassword"
+                                name="confirmPassword"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required>
+                        </div>
+
+                        <button type="submit" class="btn btn-warning">
+                            Alterar senha
+                        </button>
+
+                        <div id="mensagemSenha" class="mt-3" role="alert"></div>
+
+                    </form>
+
                 </div>
             </div>
 
@@ -157,5 +226,71 @@
     </div>
 
 </main>
+
+<script>
+document.getElementById('formSenha').addEventListener('submit', async function (event) {
+    event.preventDefault();
+
+    const form = this;
+    const botao = form.querySelector('button[type="submit"]');
+    const mensagem = document.getElementById('mensagemSenha');
+
+    const currentPassword = form.currentPassword.value;
+    const newPassword = form.newPassword.value;
+    const confirmPassword = form.confirmPassword.value;
+
+    mensagem.textContent = '';
+    mensagem.className = 'mt-3';
+
+    if (newPassword !== confirmPassword) {
+        mensagem.textContent = 'As senhas não coincidem.';
+        mensagem.classList.add('text-danger');
+        return;
+    }
+
+    if (newPassword.length < 8) {
+        mensagem.textContent = 'A nova senha deve ter pelo menos 8 caracteres.';
+        mensagem.classList.add('text-danger');
+        return;
+    }
+
+    botao.disabled = true;
+    botao.textContent = 'Alterando...';
+
+    try {
+        const response = await fetch(form.action, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+                currentPassword,
+                newPassword,
+                confirmPassword
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || 'Não foi possível alterar a senha.');
+        }
+
+        mensagem.textContent = result.message || 'Senha alterada com sucesso!';
+        mensagem.classList.add('text-success');
+
+        form.reset();
+
+    } catch (error) {
+        mensagem.textContent = error.message;
+        mensagem.classList.add('text-danger');
+
+    } finally {
+        botao.disabled = false;
+        botao.textContent = 'Alterar senha';
+    }
+});
+</script>
 
 <%- include('../partials/footer') %>
